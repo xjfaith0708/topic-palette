@@ -141,7 +141,7 @@ function configure(origin,seed,customBase,customAccent,scheme){
     accent=blend(startingColor,white,step/100);
     if(lum(accent)>=lum(base) && ratio(accent,base)>=target)break;
   }
-  return {base,accent:scheme===0?shiftLightness(accent,.10):accent};
+  return {base,accent:scheme===0?shiftLightness(accent,.06):accent};
 }
 const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
 let colors=[],palette=[],selected=null,mode=0,values,request=0;
