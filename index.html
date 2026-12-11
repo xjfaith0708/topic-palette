@@ -130,12 +130,12 @@ function themeFromMain(rgb){
   const channels=[[spread,middle,0],[middle,spread,0],[0,spread,middle],[0,middle,spread],[middle,0,spread],[spread,0,middle]];
   return channels[Math.floor(sector)].map(channel=>Math.round((channel+offset)*255));
 }
-function configure(origin,seed,customBase,customAccent){
+function configure(origin,seed,customBase,customAccent,scheme){
   const base=customBase||themeFromMain(origin);
   if(customAccent)return {base,accent:customAccent};
   const bright=limitSaturation(vivid(seed,.46),false);
   const startingColor=adjust(bright,black,white,2.25);
-  const target=Math.min(1.65,Math.sqrt(ratio(white,base)));
+  const target=Math.min(scheme===0?2.45:1.65,Math.sqrt(ratio(white,base)));
   let accent=startingColor;
   for(let step=0;step<=100;step++){
     accent=blend(startingColor,white,step/100);
@@ -233,7 +233,7 @@ function render(){
   const customAccent=inputIsBase?null:custom;
   const origin=picked||colors[0].rgb;
   const suggestedAccent=accentSeed(palette,customBase||picked,mode);
-  const {base,accent}=configure(origin,shiftHue(suggestedAccent,hueSteps[hueStep]),customBase,customAccent);
+  const {base,accent}=configure(origin,shiftHue(suggestedAccent,hueSteps[hueStep]),customBase,customAccent,mode);
   values=[hex(base),hex(accent)];
   const invalid=Boolean(input.value.trim())&&!custom;
   input.setAttribute('aria-invalid',String(invalid));
@@ -249,7 +249,7 @@ function render(){
   const hueOptions=el('hueOptions');
   hueOptions.hidden=Boolean(customAccent)||chroma(suggestedAccent)<1;
   el('hues').replaceChildren(...(hueOptions.hidden?[]:hueSteps.map((degrees,i)=>{
-    const sample=configure(origin,shiftHue(suggestedAccent,degrees),customBase,null).accent;
+    const sample=configure(origin,shiftHue(suggestedAccent,degrees),customBase,null,mode).accent;
     const label=degrees===0?'推荐':(degrees<0?'−':'+')+Math.abs(degrees)+'°';
     const choice=button(label,()=>{hueStep=i;render();el('hues').children[i].focus();},hueStep===i);
     const dot=document.createElement('i');
