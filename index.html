@@ -117,12 +117,12 @@ function limitSaturation(color,isBase){
   const saturation=(high-low)/room;
   return saturation>limit?blend(color,[middle,middle,middle],1-limit/saturation):color;
 }
-function themeFromMain(rgb){
+function shiftLightness(rgb,lightnessChange,saturationChange=0){
   const high=Math.max(...rgb),low=Math.min(...rgb);
   const sourceLightness=(high+low)/510;
   const room=255-Math.abs(high+low-255);
-  const saturation=Math.min(1,(room?(high-low)/room:0)+.15);
-  const lightness=Math.max(0,sourceLightness-.20);
+  const saturation=Math.min(1,(room?(high-low)/room:0)+saturationChange);
+  const lightness=Math.max(0,Math.min(1,sourceLightness+lightnessChange));
   const spread=(1-Math.abs(2*lightness-1))*saturation;
   const sector=hue(rgb)/60;
   const middle=spread*(1-Math.abs(sector%2-1));
@@ -131,7 +131,7 @@ function themeFromMain(rgb){
   return channels[Math.floor(sector)].map(channel=>Math.round((channel+offset)*255));
 }
 function configure(origin,seed,customBase,customAccent,scheme){
-  const base=customBase||themeFromMain(origin);
+  const base=customBase||shiftLightness(origin,-.20,.15);
   if(customAccent)return {base,accent:customAccent};
   const bright=limitSaturation(vivid(seed,.46),false);
   const startingColor=adjust(bright,black,white,2.25);
@@ -141,7 +141,7 @@ function configure(origin,seed,customBase,customAccent,scheme){
     accent=blend(startingColor,white,step/100);
     if(lum(accent)>=lum(base) && ratio(accent,base)>=target)break;
   }
-  return {base,accent};
+  return {base,accent:scheme===0?shiftLightness(accent,.10):accent};
 }
 const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
 let colors=[],palette=[],selected=null,mode=0,values,request=0;
